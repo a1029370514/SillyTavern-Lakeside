@@ -109,10 +109,90 @@ body.ls-active #send_but{color:var(--ls-btnink);background:var(--ls-button);bord
 }
 @media(max-width:470px){#ls-brand{font-size:0}#ls-brand i{font-size:22px}#ls-switch button{font-size:12px}}
 @media(max-height:520px){#ls-title{display:none}#ls-dock{height:70dvh}#ls-head{padding-block:4px}}
-@media(min-height:670px) and (min-width:600px){
- body.ls-active #nonQRFormItems{display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between}
- body.ls-active #nonQRFormItems #send_textarea{order:-1;flex:0 0 100%;width:100%!important;min-height:42px;margin:0}
- body.ls-active #nonQRFormItems #rightSendForm{margin-left:auto}
- body.ls-active #send_but{width:auto!important;padding:9px 15px;font-size:17px}
- body.ls-active #send_but::after{content:"  发送";font:500 14px system-ui}
+/* Compact native panel and separate the chapter title from the moon. */
+body.ls-active{--ls-top:76px;--ls-side:clamp(264px,25vw,322px)}
+body.ls-active #ls-title{display:none}
+body.ls-active #ls-dock{height:min(464px,59dvh);padding:14px 16px}
+body.ls-active #ls-brand{font-size:20px}
+body.ls-active #ls-head{padding:11px 20px}
+body.ls-active #ls-identity strong{font-size:16px}
+body.ls-active #ls-identity small{font-size:12px;margin-top:2px}
+body.ls-active #ls-face :is(img,.ls-initial){width:38px;height:38px}
+body.ls-active #ls-switch button{font-size:12px;padding:8px 12px}
+body.ls-active #ls-switch,body.ls-active :is(#top-bar,#top-settings-holder){top:15px!important;height:44px!important}
+body.ls-active #top-settings-holder .drawer-icon{font-size:16px}
+body.ls-active #sheld{border-radius:24px}
+body.ls-active #chat:has(.welcomePanel){padding:16px 4%}
+body.ls-active #chat .welcomePanel{border:none;box-shadow:none;background:none;margin:0;padding:0;width:100%}
+body.ls-active #chat .welcomeHeaderTitle{font-size:13px;color:var(--ls-muted)}
+body.ls-active #chat .welcomeHeaderLogo{display:none}
+body.ls-active #chat .welcomeHeader{margin:12px 0}
+body.ls-active #chat .recentChatsTitle{font-size:17px;font-weight:600;letter-spacing:.05em}
+body.ls-active #chat .recentChat{border:1px solid var(--ls-line);border-radius:15px;background:var(--ls-soft);padding:12px 14px;margin:0 0 9px;align-items:center}
+body.ls-active #chat .recentChat:hover{background:var(--ls-own)}
+body.ls-active #chat .recentChat .avatar img{border-radius:12px}
+body.ls-active #chat .recentChat :is(.chatName,.characterName){font-size:14px}
+body.ls-active #chat .recentChat .chatMessage{color:var(--ls-muted);font-size:13px;line-height:1.6;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
+body.ls-active #chat .recentChat :is(.chatStats,.chatDate){font-size:11px;color:var(--ls-muted)}
+body.ls-active #chat .recentChat .chatActions{opacity:.65}
+body.ls-active #chat .recentChat:is(:hover,:focus-within) .chatActions{opacity:1}
+body.ls-active #chat .mes_text{font-weight:400;text-align:start}
+body.ls-active #form_sheld{margin:4px auto 12px!important}
+body.ls-active #send_form{padding:7px 10px;gap:4px}
+body.ls-active #send_textarea{resize:none;text-align:left!important;font-size:15px;min-height:34px;padding:5px 7px}
+body.ls-active #send_form #nonQRFormItems{width:100%;flex-flow:row nowrap;gap:6px;align-items:center}
+body.ls-active #nonQRFormItems #send_textarea{order:0;flex:1 1 auto;width:0!important;min-width:0;min-height:38px}
+body.ls-active #send_form #send_but::after{content:none}
+body.ls-active #send_form #send_but{padding:10px 13px;line-height:1;font-size:16px}
+body.ls-active #send_form :is(#options_button,#extensionsMenuButton){font-size:17px}
+body.ls-active #ls-extra{display:flex;align-items:center;gap:6px;padding:2px 6px;overflow:auto;scrollbar-width:thin}
+body.ls-active #ls-extra:empty{display:none}
+body.ls-active #ls-extra>*{margin:0!important;font-size:12px!important;flex:none;width:auto!important}
+body.ls-active #chat .ls-addon{background:var(--ls-soft)!important;color:var(--ls-muted)!important;border:1px solid var(--ls-line)!important;box-shadow:none!important;border-radius:12px!important}
+@media(max-width:1070px){
+ body.ls-active{--ls-top:103px;--ls-side:0px}
+ body.ls-active #ls-switch{top:7px!important;height:38px!important}
+ body.ls-active :is(#top-bar,#top-settings-holder){top:52px!important;height:40px!important}
+ body.ls-active #ls-head{padding:9px}
+ body.ls-active #ls-dock{height:100%}
+ body.ls-active #ls-brand{font-size:16px}
+}
+@media(max-width:520px){body.ls-active #ls-brand{font-size:0}body.ls-active #ls-switch button{padding:6px 9px}body.ls-active #chat .recentChat{padding:9px}body.ls-active #chat .recentChat .chatStats{display:none}}
+/* Shared desktop column for the library and the response preset drawer. */
+body.ls-active{--ls-top:76px;--ls-bottom:3dvh;--ls-side:clamp(318px,28vw,372px);--ls-gap:18px}
+body.ls-active #ls-aside{top:var(--ls-top);bottom:var(--ls-bottom);height:auto}
+body.ls-active #ls-dock{height:100%;box-sizing:border-box}
+body.ls-active #ls-list{flex:1 1 0}
+body.ls-active #ls-list .ls-row{padding:8px 9px}
+body.ls-active #ls-list .ls-row :is(img,.ls-initial){width:40px;height:40px}
+body.ls-active #ls-dock,body.ls-active #sheld{background:color-mix(in srgb,var(--ls-glass) 84%,transparent)!important}
+body.ls-active #ls-foot{flex:none}
+body.ls-active #send_form{display:flex!important;flex-flow:row wrap!important;align-items:center;justify-content:flex-start;column-gap:6px;row-gap:3px;padding:7px 10px!important;min-height:0!important}
+body.ls-active #send_form>#nonQRFormItems{display:flex!important;flex:1 0 100%!important;flex-flow:row nowrap!important;justify-content:space-between;min-width:0;min-height:0!important;align-items:center;gap:5px}
+body.ls-active #send_form>#nonQRFormItems #send_textarea{order:0!important;flex:1 1 0!important;width:0!important;min-width:0;min-height:36px!important;max-height:min(18dvh,144px)!important;margin:0!important;line-height:1.5;padding:6px 7px!important;overflow-y:auto!important;resize:none!important;box-sizing:border-box}
+body.ls-active #send_form>#nonQRFormItems #send_textarea:placeholder-shown{height:36px!important}
+body.ls-active #send_form :is(#leftSendForm,#rightSendForm){flex:0 0 auto;align-items:center;gap:7px}
+body.ls-active #send_form>:is(.menu_button,button,.ls-plugin-row){width:auto!important;flex:0 1 auto!important;font-size:12px!important;margin:0!important;max-width:100%}
+body.ls-active #send_form>.ls-plugin-row>*{margin-block:0!important}
+body.ls-active #send_form #qr--bar{flex-basis:100%;max-height:70px;overflow:auto}
+body.ls-active #send_form #send_but{padding:9px 11px!important}
+body.ls-active #send_form #send_but::after{content:none!important}
+body.ls-active #chat:has(.welcomePanel){overflow-anchor:none}
+@media(min-width:1071px){
+ body.ls-active #sheld{left:calc(var(--ls-left) + var(--ls-side) + var(--ls-gap))!important;width:calc(var(--ls-width) - var(--ls-side) - var(--ls-gap))!important}
+ body.ls-active #top-settings-holder #left-nav-panel{
+  position:fixed!important;inset:var(--ls-top) auto auto var(--ls-left)!important;
+  margin:0!important;transform:none!important;box-sizing:border-box;width:var(--ls-side)!important;min-width:0!important;max-width:var(--ls-side)!important;
+  height:calc(100dvh - var(--ls-top) - var(--ls-bottom))!important;max-height:calc(100dvh - var(--ls-top) - var(--ls-bottom))!important;
+  border-radius:24px!important;padding:14px!important;overflow-x:hidden;overflow-y:auto;font-size:14px;scrollbar-width:thin}
+ body.ls-active:has(#left-nav-panel.openDrawer) #ls-aside{visibility:hidden}
+ body.ls-active #top-settings-holder #left-nav-panel :is(.range-block,.range-block-range,.range-block-counter,.flex-container){min-width:0}
+ body.ls-active #top-settings-holder #left-nav-panel input[type=range]{max-width:100%}
+ body.ls-active #top-settings-holder #left-nav-panel select{min-width:0;max-width:100%;text-overflow:ellipsis}
+ body.ls-active #top-settings-holder #left-nav-panel .range-block{margin-block:6px}
+}
+@media(max-width:1070px){
+ body.ls-active{--ls-top:103px;--ls-side:0px}
+ body.ls-active #ls-aside{top:0;bottom:0}
+ body.ls-active #top-settings-holder #left-nav-panel{width:min(96vw,390px)!important;left:2vw!important;top:var(--ls-top)!important;height:calc(98dvh - var(--ls-top))!important;max-height:calc(98dvh - var(--ls-top))!important;overflow-y:auto}
 }

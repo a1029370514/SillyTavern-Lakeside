@@ -213,7 +213,42 @@ function mount() {
         const event = ctx.eventTypes[name];
         if (event) ctx.eventSource.on(event, () => { if (cfg.active) refresh(); });
     }
+    // Keep injected tools in their original DOM order so their listeners survive.
+    function sizeTools() {
+        const form = byId('send_form');
+        if (!form) return;
+        for (const item of form.children) {
+            if (item.id === 'nonQRFormItems' || item.id === 'qr--bar') continue;
+            const label = item.textContent.trim();
+            if (label.length && label.length < 28 && !item.querySelector('textarea,input,select,form')) {
+                item.classList.add('ls-plugin-row');
+            }
+        }
+    }
+    const form = byId('send_form');
+    if (form) {
+        sizeTools();
+        new MutationObserver(sizeTools).observe(form, {childList:true});
+    }
+    // Let the welcome panel start at its heading. Never reset a real conversation.
+    const chat = byId('chat');
+    let welcome = null;
+    function checkHome() {
+        if (!cfg.active) return;
+        if (welcome?.isConnected) return;
+        const page = chat.querySelector('.welcomePanel');
+        if (!page || page === welcome) return;
+        welcome = page;
+        const position = () => {
+            const c = context();
+            if (cfg.active && !validChar(c) && !c.groupId && page.isConnected && !c.chat.some(m => m.is_user)) chat.scrollTop = 0;
+        };
+        requestAnimationFrame(position);
+        setTimeout(position, 250);
+    }
+    new MutationObserver(checkHome).observe(chat, {childList:true,subtree:true});
     apply(false);
+    checkHome();
 }
 const initial = context();
 initial.eventSource.on(initial.eventTypes.APP_READY, () => { setTimeout(mount, 0); });
