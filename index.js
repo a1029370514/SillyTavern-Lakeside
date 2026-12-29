@@ -10,6 +10,43 @@ const node = (tag, text, cls) => {
 };
 const notify = msg => window.toastr?.info(msg, '湖畔来信');
 
+function fontPanel(host, prefs, save) {
+    const fields = [
+        ['chat','聊天正文',16,12,32], ['input','输入框',16,12,28],
+        ['ui','界面控件',14,11,21], ['role','角色列表',14,11,24],
+        ['note','辅助文字',12,10,20]
+    ];
+    const box = document.createElement('dialog');
+    box.id='ls-fonts';
+    box.innerHTML='<div class="ls-font-heading"><strong>字号设置</strong><button type="button" aria-label="关闭" id="ls-font-close">×</button></div>'+
+        fields.map(([key,name,,min,max])=>'<label>'+name+'<input id="ls-size-'+key+'" type="range" min="'+min+'" max="'+max+'" step="1"><output id="ls-val-'+key+'"></output></label>').join('')+
+        '<div class="ls-font-heading"><button type="button" id="ls-reset">恢复默认</button><button type="button" id="ls-done">完成</button></div>';
+    host.append(box);
+    const get=id=>document.getElementById(id);
+    function sync(reset=false){
+        for(const [key,,base,min,max] of fields){
+            const range=get('ls-size-'+key);
+            const value=reset || !Number.isInteger(prefs[key]) ? base : Math.min(max,Math.max(min,prefs[key]));
+            range.value=value;
+            function update(){
+                prefs[key]=Number(range.value);
+                host.style.setProperty('--ls-size-'+key,range.value+'px');
+                get('ls-val-'+key).textContent=range.value+' px';
+            }
+            range.oninput=()=>{update();save()};
+            update();
+        }
+    }
+    sync();
+    get('ls-reset').onclick=()=>{sync(true);save()};
+    get('ls-font-close').onclick=get('ls-done').onclick=()=>box.close();
+    get('ls-aa').onclick=()=>box.open?box.close():box.show();
+    document.addEventListener('pointerdown',e=>{
+        if(box.open && !box.contains(e.target) && !get('ls-aa').contains(e.target))box.close();
+    });
+    document.addEventListener('keydown',e=>{if(box.open && e.key==='Escape')box.close()});
+}
+
 function mount() {
     if (byId('ls-panel')) return;
     const ctx = context();
@@ -36,7 +73,7 @@ function mount() {
     header.id = 'ls-head';
     header.innerHTML = `<button id="ls-menu" aria-label="展开角色侧栏">☰</button>
       <div id="ls-face"></div><div id="ls-identity"><strong></strong><small></small></div>
-      <button id="ls-profile" title="角色管理"><i class="fa-regular fa-user"></i></button>
+      <button id="ls-aa" title="字号设置" aria-label="字号设置">Aa</button><button id="ls-profile" title="角色管理"><i class="fa-regular fa-user"></i></button>
       <button id="ls-records" title="管理聊天"><i class="fa-regular fa-comments"></i></button>
       <button id="ls-exit" title="恢复酒馆原界面">原界面</button>`;
     document.body.append(panel);
@@ -45,7 +82,7 @@ function mount() {
     switcher.id = 'ls-enable';
     const settings=node('details');
     settings.id='ls-settings';
-    settings.innerHTML='<summary>湖畔来信 · V2.2</summary><div id="ls-switch"><button data-mode="0">☾ 01 极简毛玻璃</button><button data-mode="1">☀ 03 日系清透</button></div>';
+    settings.innerHTML='<summary>湖畔来信 · V2.3</summary><div id="ls-switch"><button data-mode="0">☾ 01 极简毛玻璃</button><button data-mode="1">☀ 03 日系清透</button></div>';
     settings.append(switcher);
     (byId('extensions_settings') || byId('extensions_settings2') || document.body).prepend(settings);
     const list = byId('ls-list'), search = byId('ls-filter');
@@ -125,12 +162,14 @@ function mount() {
     }
     sort.onchange=()=>{cfg.sort=sort.value;context().saveSettingsDebounced();loadCounts();render();};
     byId('ls-tag-toggle').onclick=()=>{tags.hidden=!tags.hidden;};
+    fontPanel(root,cfg.fonts ??= {},()=>context().saveSettingsDebounced());
     const bar=byId('top-settings-holder');
     const expand=node('button');
     expand.id='ls-expand';
     expand.innerHTML='<i class="fa-solid fa-bars"></i><span>收起菜单</span>';
     expand.title='展开或收起菜单';
-    bar.prepend(expand);
+    header.prepend(expand);
+    cfg.wide=false;
     const mobile=()=>matchMedia('(max-width:1070px)').matches;
     function navState(){
         root.classList.toggle('ls-wide',!!cfg.wide && cfg.active);
@@ -173,6 +212,8 @@ function mount() {
         close();
         navState();
         root.classList.toggle('ls-active', cfg.active);
+        syncTools();
+        if(!cfg.active && byId('ls-fonts').open)byId('ls-fonts').close();
         root.classList.toggle('ls-day', cfg.active && cfg.day);
         switcher.textContent = cfg.active ? '湖畔来信 · 恢复原界面' : '湖畔来信 · 启用 V2';
         if (cfg.active) {
@@ -330,23 +371,54 @@ function mount() {
         });
     }
     // Keep injected tools in their original DOM order so their listeners survive.
+    // Mark the plugin wrappers without cloning controls or losing their listeners.
     function sizeTools() {
-        const form = byId('send_form');
-        if (!form) return;
-        for (const item of [...form.children,...form.querySelectorAll('#nonQRFormItems > :not(#leftSendForm,#rightSendForm,#send_textarea)')]) {
-            if (item.matches?.('input,textarea,select,form,script,style')) continue;
-            if (item.id === 'nonQRFormItems' || item.id === 'qr--bar') continue;
-            const label = item.textContent.trim();
-            if (label.length && label.length < 28 && !item.querySelector('textarea,input,select,form')) {
-                item.classList.add('ls-plugin-row');
+        const left=byId('leftSendForm');
+        for(const id of ['options_button','extensionsMenuButton']){
+            const control=byId(id);
+            if(left && control && control.parentElement===byId('rightSendForm') && control.parentElement){
+                const origin=document.createComment('lakeside-control');
+                control.before(origin);
+                toolOrigins.set(control,origin);
+                left.append(control);
             }
         }
+        const groups=new Set();
+        for(const item of form.querySelectorAll('button, .menu_button, [role=button], div, span, a')){
+            if(item.closest('#ls-tools, #qr--bar, #leftSendForm, #rightSendForm, [hidden]')) continue;
+            if(!/^(格式补全|梦鲸思客设置)$/.test(item.textContent.replace(/\s/g,'')))continue;
+            let wrapper=item;
+            while(wrapper.parentElement!==form && wrapper.parentElement.id!=='nonQRFormItems'){
+                wrapper=wrapper.parentElement;
+            }
+            if(!wrapper.querySelector('textarea,form,#send_but')) groups.add(wrapper);
+        }
+        if(!groups.size)return;
+        let strip=byId('ls-tools');
+        if(!strip){
+            strip=node('div');
+            strip.id='ls-tools';
+            form.insertBefore(strip,byId('nonQRFormItems')?.parentElement===form?byId('nonQRFormItems'):null);
+        }
+        for(const group of groups){
+            const marker=document.createComment('lakeside');
+            group.before(marker);
+            toolOrigins.set(group,marker);
+            strip.append(group);
+        }
     }
-    const form = byId('send_form');
-    if (form) {
-        sizeTools();
-        new MutationObserver(sizeTools).observe(form, {childList:true,subtree:true});
+    function syncTools(){
+        if(!form)return;
+        if(cfg.active){sizeTools();return;}
+        for(const [group,marker] of toolOrigins){
+            if(group.isConnected && marker.isConnected)marker.replaceWith(group);
+            else marker.remove();
+        }
+        toolOrigins.clear();
+        byId('ls-tools')?.remove();
     }
+    const form=byId('send_form'), toolOrigins=new Map();
+    if(form)new MutationObserver(()=>{if(cfg.active)sizeTools()}).observe(form,{childList:true,subtree:true});
     // Let the welcome panel start at its heading. Never reset a real conversation.
     const chat = byId('chat');
     let welcome = null;
