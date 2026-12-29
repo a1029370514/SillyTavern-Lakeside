@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>湖畔来信 · 扩展预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#13293c;color:#ebf4ff;display:flex;height:100dvh;flex-direction:column;font:14px system-ui,sans-serif}
+nav{display:flex;align-items:center;gap:10px;padding:8px 3%;background:#102335}strong{letter-spacing:.12em;margin-right:8px}a,button{background:#ffffff13;color:inherit;font:inherit;border:0;padding:7px 12px;cursor:pointer;text-decoration:none;border-radius:9px}a:hover,button:hover{background:#ffffff31}button[aria-pressed=true]{background:#b5e7df;color:#203b48}span{flex:1;color:#bdd1dd;font-size:12px}iframe{border:none;width:100%;flex:1;min-height:0}dialog{max-width:min(90%,490px);border:none;border-radius:20px;padding:24px;color:#203b48;line-height:1.7}dialog::backdrop{background:#091728aa}dialog button,dialog a{background:#d2edea}input{width:100%;padding:10px;border:1px solid #bcced1;border-radius:8px;margin-bottom:16px}dialog button:hover,dialog a:hover{background:#b5e7df}
+@media(max-width:760px){nav{gap:6px}span,strong{display:none}button,a{font-size:12px;padding:7px 9px}nav button:last-child{margin-left:auto}}
+</style></head>
+<body><nav><strong>湖畔来信</strong><button aria-pressed="true" onclick="preview(2,this)">V2 增强版</button><button aria-pressed="false" onclick="preview(1,this)">V1 初版</button><span>模拟对话 · 刷新后重置</span><a id="full" target="_blank" rel="noopener" href="preview-v2.html">全屏预览</a><button onclick="document.querySelector('dialog').showModal()">安装说明</button></nav>
+<iframe title="湖畔来信交互原型" src="preview-v2.html" sandbox="allow-scripts allow-downloads"></iframe>
+<dialog><b>安装湖畔来信 V2</b><p>这里展示的是 HTML 交互原型。正式扩展使用酒馆原生工具栏、真实角色及消息，实际布局会受版本和其他扩展影响。</p><p>打开 SillyTavern 的「扩展程序 → 安装扩展」，粘贴下面的仓库地址。安装完成后刷新酒馆。</p><input readonly aria-label="扩展仓库地址" onclick="this.select()" value="https://github.com/a1029370514/SillyTavern-Lakeside"><button onclick="copyUrl(this)">复制地址</button> <a href="https://github.com/a1029370514/SillyTavern-Lakeside">查看仓库</a> <button onclick="this.closest('dialog').close()">关闭</button></dialog>
+<script>
+function preview(v,b){document.querySelectorAll('nav button[aria-pressed]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelector('iframe').src=document.getElementById('full').href='preview-v'+v+'.html'}
+async function copyUrl(b){let e=document.querySelector('input');e.select();try{await navigator.clipboard.writeText(e.value);b.textContent='已复制'}catch{b.textContent='请手动复制'}}
+</script></body></html>

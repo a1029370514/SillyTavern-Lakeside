@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>湖畔来信 · 酒馆主题预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#162c3b;color:var(--ink);font:14px system-ui,"PingFang SC",sans-serif;--ink:#f5f8fc;--sub:#c2d2de;--line:#ffffff30;--glass:#14293b9c;--soft:#c6e7ff13;--accent:#a7ebde;--own:#68bbb139;--shadow:#0d243647;--sky:#122a49;--haze:#879fae;--glow:#ffdfbd;--ridge:#385673;--near:#0a2635;--water:#1c4357}
+body.day{--ink:#384857;--sub:#566975;--line:#ffffffbc;--glass:#ffffff96;--soft:#ffffff85;--accent:#a74f66;--own:#ffdde6ba;--shadow:#596f831f;--sky:#79bde2;--haze:#ffe7e2;--glow:#fff7d1;--ridge:#869fbb;--near:#426886;--water:#82c4d4}
+#view{position:fixed;inset:0;width:100%;height:100%;z-index:-1}button,input,textarea{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:12px;padding:9px;transition:background .2s}button:hover{background:var(--line)}svg.i{height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}main{width:min(1240px,92%);margin:auto;height:100dvh;display:flex;flex-direction:column;padding:24px 0 4vh}nav,header,.bar,.tools,.name{display:flex;align-items:center}nav,header,.bar{justify-content:space-between}nav{margin-bottom:3vh}.logo{display:flex;align-items:center;gap:11px;font:600 22px Georgia;letter-spacing:1px;color:white;text-shadow:0 2px 12px #324c6777}.logo .i{width:31px;height:31px}.switch,article,dialog{background:var(--glass);border:1px solid var(--line);box-shadow:0 18px 60px var(--shadow);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}.switch{display:flex;padding:4px;border-radius:17px}.switch button{padding:9px 16px;font-size:13px}.switch .i{width:16px;height:16px}.active,#send{background:#b5e7df;color:#20444a}.day .active,.day #send{background:#f5bdcc;color:#653346}
+section{flex:1;min-height:0;display:grid;grid-template-columns:36% 64%}aside{align-self:end;padding:0 0 7vh 3%;color:white;text-shadow:0 2px 14px #0f263f77}aside small{font:12px Georgia;letter-spacing:4px}h1{font:normal clamp(35px,4vw,60px) "Songti SC",serif;letter-spacing:.13em;margin:16px 0}aside p{letter-spacing:2px;line-height:2}aside button{padding:10px 16px;border:1px solid #fff6;border-radius:24px;background:#17374833;backdrop-filter:blur(9px);margin-top:12px;font-size:13px}
+article{border-radius:30px;display:flex;flex-direction:column;min-height:0;overflow:hidden}header{padding:19px 27px;border-bottom:1px solid var(--line);gap:13px}header strong{font-size:18px;letter-spacing:2px}header small{display:block;color:var(--sub);margin-top:3px}header small:before{content:'';display:inline-block;width:7px;height:7px;background:#65cdb4;border-radius:50%;margin-right:6px}.tools{margin-left:auto;gap:4px}.avatar{width:41px;height:41px;border-radius:50%;flex:none;box-shadow:0 0 0 1px #fff6}header .avatar{width:48px;height:48px}
+#log{flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:22px 4% 6px}.stamp{display:flex;align-items:center;justify-content:center;gap:16px;font-size:12px;letter-spacing:2px;color:var(--sub);margin-bottom:24px}.stamp:before,.stamp:after{content:'';width:45px;height:1px;background:var(--line)}.row{display:flex;gap:13px;margin-bottom:23px}.row>div{max-width:82%;min-width:0}.name{gap:10px;color:var(--accent);font-weight:600;margin-bottom:7px}.name small{color:var(--sub);font:11px system-ui}.bubble{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border:1px solid var(--line);border-radius:4px 19px 19px 19px;padding:13px 18px;font-size:var(--size,16px);line-height:1.85}.bubble em{display:block;font-style:normal;color:var(--sub);font-size:.91em;margin-bottom:6px}.me,.me .name{flex-direction:row-reverse}.me .bubble{background:var(--own);border-radius:19px 4px 19px 19px}.me .name{color:var(--ink)}
+footer{margin:6px 3.6% 3%;border-radius:20px;background:var(--soft);border:1px solid var(--line);padding:12px}textarea{background:none;border:none;outline:none;resize:none;width:100%;padding:3px 6px;font-size:16px;line-height:1.5}textarea::placeholder{color:var(--sub)}footer:focus-within{border-color:var(--accent)}.bar{color:var(--sub)}#send{padding:10px 18px}dialog{color:var(--ink);width:min(380px,90%);border-radius:23px;padding:22px;background:#20384b}.day dialog{background:#f9f6fa}dialog::backdrop{background:#0c203955}dialog p{line-height:1.8}dialog h3{margin:0}dialog button{background:var(--soft)}#content{display:grid;gap:12px;margin-top:16px}#content input{width:100%}body.clean .bubble{background:none;border-color:transparent;padding:0}body.clean .me .bubble{text-align:right}
+@media(max-width:800px){main{width:94%;padding:13px 0}section{display:flex}article{width:100%;border-radius:22px}aside{display:none}nav{margin-bottom:13px}.switch button{padding:8px;font-size:12px}.logo{font-size:17px;gap:5px}.logo .i{width:23px}header{padding:13px;gap:10px}header .avatar{width:40px;height:40px}.tools{gap:0}.tools button{padding:7px}.row{gap:9px}.row .avatar{width:32px;height:32px}.row>div{max-width:86%}.bubble{padding:10px 13px;font-size:var(--size,15px)}footer{padding:8px}.switch .i{display:none}#log{padding:17px 12px 0}.stamp{margin-bottom:17px}article{background:color-mix(in srgb,var(--glass) 90%,transparent)}}
+</style>
+<svg id="view" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--sky)"/><stop offset=".8" stop-color="var(--haze)"/><stop offset="1" stop-color="var(--glow)"/></linearGradient>
+<linearGradient id="lake" x2="0" y2="1"><stop stop-color="var(--haze)"/><stop offset=".6" stop-color="var(--water)"/><stop offset="1" stop-color="var(--near)"/></linearGradient>
+<radialGradient id="light"><stop stop-color="var(--glow)" stop-opacity=".63"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient>
+<filter id="grain"><feTurbulence baseFrequency=".61" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<path fill="url(#sky)" d="M0 0H1600V590H0z"/><g id="stars"/><circle cx="310" cy="303" r="269" fill="url(#light)"/><circle cx="310" cy="303" r="54" fill="#fff9e8"/>
+<path fill="url(#lake)" d="M0 580H1600V1000H0z"/><g id="terrain"/><g id="bloom"/><path filter="url(#grain)" opacity=".065" d="M0 0H1600V1000H0z"/>
+</svg>
+<main><nav><div class="logo"><i data-i="wine"></i>SillyTavern</div><div class="switch"><button class="active" onclick="theme(0)"><i data-i="moon"></i>01 极简毛玻璃</button><button onclick="theme(1)"><i data-i="sun"></i>03 日系清透</button></div></nav>
+<section><aside><small>CHAPTER &nbsp; 01 &nbsp; ───</small><h1>湖畔来信</h1><p>风从山那边来，捎来一封旧信。</p><button onclick="panel('book')"><i data-i="book"></i>世界书</button></aside>
+<article><header><div id="portrait"></div><div><strong>白榆</strong><small>在线 · 守信人</small></div><div class="tools"><button title="角色档案" onclick="panel('user')"><i data-i="user"></i></button><button title="世界书" onclick="panel('book')"><i data-i="book"></i></button><button title="显示设置" onclick="panel('settings')"><i data-i="settings"></i></button></div></header>
+<div id="log" role="log"></div>
+<footer><textarea rows="1" placeholder="给白榆写点什么…" aria-label="消息"></textarea><div class="bar"><div><button title="快捷回复" onclick="panel('plus')"><i data-i="plus"></i></button><button title="插入动作" onclick="actionText()"><i data-i="pen"></i></button></div><button id="send" onclick="send()">发送<i data-i="send"></i></button></div></footer></article></section></main>
+<dialog><div class="bar"><h3></h3><button onclick="this.closest('dialog').close()">关闭</button></div><div id="content"></div></dialog>
+<script>
+const $=s=>document.querySelector(s),log=$('#log'),box=$('textarea'),modal=$('dialog'),content=$('#content')
+const icons={wine:'M5 3h14l-1 7a6 6 0 0 1-12 0L5 3M6 8q4-2 6 0t6 0M12 16v5m-4 0h8',moon:'M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5Q17 3 12 6v15',settings:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',plus:'M12 4v16M4 12h16',pen:'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4',send:'M21 3 3 10l8 3 3 8zM11 13 21 3'}
+document.querySelectorAll('i').forEach(e=>{e.parentElement.title&&e.parentElement.setAttribute('aria-label',e.parentElement.title);e.outerHTML='<svg class="i" viewBox="0 0 24 24"><path d="'+icons[e.dataset.i]+'"/></svg>'})
+let seed=103,r=()=> (seed=seed*16807%2147483647)/2147483647
+const path=(d,c,o=1)=>'<path d="'+d+'" fill="'+c+'" opacity="'+o+'"/>',dot=(x,y,r,c,o)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" opacity="'+o+'"/>'
+let t='',stars='',flowers=''
+for(let i=0;i<320;i++)stars+=dot(r()*1600,r()*380,r()*1.5,'white',r()*.85)
+$('#stars').innerHTML=stars
+for(let i=0;i<4;i++){
+let d='M0 581',noise=0
+for(let x=0;x<=1600;x+=4){noise=noise*.94+r()*7-3.5;let y=432+i*37+Math.sin(x/95+i*1.8)*44+Math.sin(x/42+i)*12+noise;d+='L'+x+' '+y}
+t+=path(d+'V581Z','var(--ridge)',.24+i*.09)}
+for(let i=0;i<1050;i++){let y=r()*420,x=r()*1600;t+=path('M'+x+' '+(580+y)+'h'+(r()*74+3)+'l-25 1.5Z',r()<.5?'white':'var(--near)',r()*.16)}
+for(let i=0;i<185;i++){let y=r()*350;t+=path('M'+(310+(r()-.5)*(40+y*.7))+' '+(580+y)+'h'+(r()*38+4)+'l-30 2Z','var(--glow)',r()*.55)}
+for(let i=0;i<5;i++){let x=422+r()*112,y=288+r()*86;t+=path('M'+x+' '+y+'q8 0 12 4 5-7 15-8-10 4-15 11-5-5-12-7','var(--near)',.74)}
+function pine(x,y,h){let d='M'+x+' '+(y-h);for(let j=1;j<=9;j++){let w=h*j*.019;d+='l'+w+' '+h*.11+' -'+2*w+' 0 '+w+' -'+h*.024}return path(d+'v'+h*.24+'h-2v-'+h*.24+'Z','var(--near)')}
+for(let k=0;k<3;k++){let width=[610,380,560][k],base=[591,650,1000][k],d='M0 '+base,trees=''
+for(let x=0;x<width;x+=3){let y=base-(1-x/width)**1.45*[171,104,110][k]-r()*6;d+='L'+x+' '+y;trees+=pine(x,y,(r()+.3)*(k===2?170:58)*(1-x/width))}
+t+='<g opacity="'+[.55,.83,1][k]+'">'+path(d+'V'+base+'Z','var(--near)')+trees+'</g>'}
+$('#terrain').innerHTML=t
+flowers+=path('M0 75Q110 160 235 130L360 71 237 139Q120 172 0 102','#5f5161')
+for(let i=0;i<490;i++){let x=r()*365,y=138-((x-154)**2)/700+(r()-.5)*65;flowers+=dot(x,y,r()*10+2,['#ffebee','#efacbe','#ffd5e1','#fff7fa'][i%4],.86)}
+for(let i=0;i<75;i++)flowers+=path('M'+r()*660+' '+(165+r()*748)+'q13-7 11-13-12 1-11 13','#ffd2de',r()*.85)
+$('#bloom').innerHTML=flowers
+function theme(n){document.body.classList.toggle('day',!!n);$('#stars').style.display=n?'none':'';$('#bloom').style.display=n?'':'none';document.querySelectorAll('.switch button').forEach((b,i)=>{b.classList.toggle('active',i===n);b.setAttribute('aria-pressed',i===n)})}
+theme(0)
+const avatar=me=>'<svg class="avatar" viewBox="0 0 64 64">'+(me?'<circle cx="32" cy="32" r="32" fill="#edc5b6"/><circle cx="41" cy="20" r="10" fill="#fff5ce"/><path fill="#9c8291" d="M0 47 23 21 48 49 56 38 70 50V64H0Z"/><path fill="#fff" d="M13 32 23 21 34 33 23 29Z"/><path fill="#54637a" d="M0 37 29 51 64 32V64H0Z"/>':'<circle cx="32" cy="32" r="32" fill="#86b9b6"/><path fill="#fff8ec" d="M10 36 11 7 26 20Q32 18 38 20L54 7 53 35 59 42 34 56H30L5 42Z"/><path fill="#db9784" d="M14 14 22 23 15 28M50 14 42 23 49 28M32 22l3 7-3 5-3-5"/><path fill="#243b4c" d="M15 34Q25 34 26 40 19 41 15 34M49 34Q39 34 38 40 45 41 49 34M28 46Q32 43 36 46L32 50Z"/>')+'</svg>'
+$('#portrait').innerHTML=avatar(false)
+function add(me,msg,time,act=''){let row=document.createElement('div');row.className='row'+(me?' me':'');row.innerHTML=avatar(me)+'<div><div class="name">'+(me?'我':'白榆')+'<small>'+time+'</small></div><div class="bubble"></div></div>';let b=row.querySelector('.bubble');if(act){let e=document.createElement('em');e.textContent=act;b.append(e)}b.append(msg);log.append(row);log.scrollTop=log.scrollHeight}
+log.innerHTML='<div class="stamp">第一章 · 湖畔来信</div>'
+add(false,'「你终于来了。这封信，我替你保管了整整七年。」','18:42','白榆收起纸伞，从袖中取出一封微微泛黄的信。')
+add(true,'七年？可我今天才第一次来这里。','18:43')
+add(false,'「那你认得这枚印章吗？」\n「七年前的今天，是你亲手把它交给我的。」','18:44','他用指尖轻轻拂过封蜡。上面印着一只睡着的狐狸。')
+log.scrollTop=0
+let n=0
+function send(){if(!box.value.trim())return;let time=new Date().toTimeString().slice(0,5);add(true,box.value.trim(),time);box.value='';box.rows=1;setTimeout(()=>add(false,['「拆开看看吧。信里还有一张回程的船票。」','「船要靠岸了。你听，远处的铃声。」','「别急，我陪你一起读。」'][n++%3],time,'白榆望向湖面。'),550)}
+box.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}}
+box.oninput=()=>{box.rows=1;box.rows=Math.min(4,Math.ceil((box.scrollHeight-6)/24))}
+function actionText(){box.setRangeText('（轻轻拆开信封）',box.selectionStart,box.selectionEnd,'end');box.focus()}
+function panel(k){$('h3').textContent={user:'白榆 · 角色档案',book:'世界书 · 湖畔来信',plus:'快捷回复',settings:'显示设置'}[k];content.innerHTML={user:'<p>守信人，原身是一只白狐。喜欢雨天和热茶，能记住每一封信的气味。</p>',book:'<p>雾隐湖每七年出现一次。日落时，渡船会带来一位忘记往事的旅人。只有收信人能解开信上的狐印。</p>',plus:'',settings:'<label>正文字号 <output>'+parseInt(getComputedStyle($('.bubble')).fontSize)+' px</output></label><input aria-label="字号" type="range" min="13" max="22" value="'+parseInt(getComputedStyle($('.bubble')).fontSize)+'"><button id="toggle">切换气泡与纯文本</button><small>离线预览使用预设回复，刷新后恢复初始对话。</small>'}[k]
+if(k==='settings'){$('#toggle').onclick=()=>document.body.classList.toggle('clean');$('input').oninput=e=>{document.body.style.setProperty('--size',e.target.value+'px');$('output').textContent=e.target.value+' px'}}
+if(k==='plus')for(let s of ['我认得它。','你能陪我一起拆开吗？','（把信举到光下）']){let b=document.createElement('button');b.textContent=s;b.onclick=()=>{box.value=s;modal.close();box.focus()};content.append(b)}
+modal.showModal()}
+</script></html>
