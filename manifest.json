@@ -1,0 +1,12 @@
+{
+  "display_name": "湖畔来信 · Lakeside V2",
+  "loading_order": 100,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "css": "style.css",
+  "author": "Lakeside",
+  "homePage": "https://github.com/a1029370514/SillyTavern-Lakeside",
+  "version": "2.0.0",
+  "auto_update": false
+}
