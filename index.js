@@ -20,15 +20,15 @@ function mount() {
     panel.id = 'ls-panel';
     panel.innerHTML = `
         <div id="ls-scene" aria-hidden="true"></div>
-        <div id="ls-brand"><i class="fa-solid fa-wine-glass"></i> SillyTavern</div>
-        <div id="ls-switch"><button data-mode="0">☾　01 极简毛玻璃</button><button data-mode="1">☀　03 日系清透</button></div>
         <button id="ls-mask" aria-label="收起侧栏"></button>
         <aside id="ls-aside">
           <div id="ls-title"><small>CHAPTER　01　───</small><div>湖畔来信</div></div>
           <div id="ls-dock">
             <div class="ls-tabs"><button id="ls-cards">角色卡</button><button id="ls-history">聊天</button>
-              <button id="ls-admin">管理</button><button id="ls-plus" title="新建聊天" aria-label="新建聊天">＋</button></div>
+              <button id="ls-admin">管理</button><button id="ls-plus" title="新建聊天" aria-label="新建聊天">＋</button><button id="ls-collapse" title="收起角色栏">‹</button></div>
             <input id="ls-filter" type="search" aria-label="搜索角色或聊天" autocomplete="off">
+            <div id="ls-controls"><div id="ls-sortbar"><button id="ls-tag-toggle">标签筛选 ⌄</button>
+            <select id="ls-sort" aria-label="角色排序"><option value="recent">最近聊天</option><option value="sessions">最常使用</option><option value="messages">消息最多</option><option value="added">最新添加</option><option value="favorite">收藏优先</option><option value="name">名称排序</option></select></div><div id="ls-tags" hidden></div></div>
             <div id="ls-list"></div><div id="ls-foot"></div>
           </div>
         </aside>`;
@@ -43,13 +43,118 @@ function mount() {
     sheld.insertBefore(header, byId('chat'));
     const switcher = node('button', '湖畔来信 · 启用 V2', 'menu_button');
     switcher.id = 'ls-enable';
-    (byId('extensions_settings') || byId('extensions_settings2') || document.body).prepend(switcher);
+    const settings=node('details');
+    settings.id='ls-settings';
+    settings.innerHTML='<summary>湖畔来信 · V2.2</summary><div id="ls-switch"><button data-mode="0">☾ 01 极简毛玻璃</button><button data-mode="1">☀ 03 日系清透</button></div>';
+    settings.append(switcher);
+    (byId('extensions_settings') || byId('extensions_settings2') || document.body).prepend(settings);
     const list = byId('ls-list'), search = byId('ls-filter');
     let history = false, token = 0, busy = false, chats = [], status = '';
     let previousMedia, suspended;
     const root = document.body;
     const close = () => root.classList.remove('ls-open');
     const validChar = c => !c.groupId && c.characters[c.characterId];
+    const controls = byId('ls-controls'), sort = byId('ls-sort'), tags = byId('ls-tags');
+    cfg.sort ??= 'recent';
+    cfg.filters ??= [];
+    sort.value = cfg.sort;
+    const stats = new Map(), activity = new Map();
+    let scan = 0, progress = '';
+    const time = value => Number(value) || Date.parse(value) || 0;
+    const favorite = ch => ch.fav === true || ch.fav === 'true';
+    function library(c) {
+        const map = new Map((c.tags || []).map(t => [String(t.id), t.name]));
+        return c.characters.map((char, id) => {
+            if (!char?.name) return null;
+            const key = char.avatar;
+            const labels = (c.tagMap?.[key] || []).map(x => map.get(String(x))).filter(Boolean);
+            const info = stats.get(key);
+            const recent = Math.max(time(char.date_last_chat),activity.get(key)||0,info?.recent||0);
+            return { char,id,labels,recent,added:time(char.date_added)||time(char.create_date),
+                sessions:info?.sessions ?? -1, messages:info?.messages ?? -1, favorite:Number(favorite(char)) };
+        }).filter(Boolean);
+    }
+    function sorted(c) {
+        const rows = library(c);
+        const names = [...new Set(rows.flatMap(r => r.labels))].sort((a,b)=>a.localeCompare(b,'zh'));
+        const selected = new Set(cfg.filters.filter(v => v === '@fav' || names.includes(v)));
+        tags.replaceChildren();
+        for (const key of ['', '@fav', ...names]) {
+            const b = node('button',key === '@fav' ? '★ 收藏' : key || '全部');
+            b.setAttribute('aria-pressed', String(key ? selected.has(key) : !selected.size));
+            b.onclick = () => {
+                if (!key) selected.clear();
+                else if (selected.has(key)) selected.delete(key);
+                else selected.add(key);
+                cfg.filters = [...selected];
+                context().saveSettingsDebounced();
+                render();
+            };
+            tags.append(b);
+        }
+        byId('ls-tag-toggle').textContent = '标签筛选' + (selected.size ? ' · '+selected.size : '') + ' ⌄';
+        const normal = [...selected].filter(v=>v!=='@fav');
+        return rows.filter(r=>(!selected.has('@fav') || r.favorite) && (!normal.length || normal.some(t=>r.labels.includes(t))))
+            .sort((a,b)=>(cfg.sort==='name' ? a.char.name.localeCompare(b.char.name,'zh') : b[cfg.sort]-a[cfg.sort]) || b.recent-a.recent || a.id-b.id);
+    }
+    async function loadCounts() {
+        const generation = ++scan;
+        progress = '';
+        if (!cfg.active || history || !['messages','sessions'].includes(cfg.sort)) return;
+        const pending = library(context()).filter(r => r.char.avatar && !stats.has(r.char.avatar));
+        if (!pending.length) return;
+        let done = 0;
+        progress = ' · 统计中';
+        try {
+            const { getPastCharacterChats } = await import('../../../../script.js');
+            async function worker() {
+                while (generation===scan && pending.length) {
+                    const {char,id} = pending.shift();
+                    const key = char.avatar;
+                    if (context().characters[id]?.avatar !== key) continue;
+                    const data = await getPastCharacterChats(id);
+                    if (generation !== scan || context().characters[id]?.avatar !== key) return;
+                    stats.set(key,{sessions:data.length,messages:data.reduce((sum,x)=>sum+(Number(x.chat_items)||0),0),
+                        recent:data.reduce((v,x)=>Math.max(v,time(x.last_mes)),0)});
+                    if (++done % 10 === 0) { progress=' · 剩余 '+pending.length; render(); }
+                }
+            }
+            await Promise.all([worker(),worker()]);
+            if (generation===scan) {progress='';render();}
+        } catch { if(generation===scan){++scan;progress=' · 统计未完成';render();} }
+    }
+    sort.onchange=()=>{cfg.sort=sort.value;context().saveSettingsDebounced();loadCounts();render();};
+    byId('ls-tag-toggle').onclick=()=>{tags.hidden=!tags.hidden;};
+    const bar=byId('top-settings-holder');
+    const expand=node('button');
+    expand.id='ls-expand';
+    expand.innerHTML='<i class="fa-solid fa-bars"></i><span>收起菜单</span>';
+    expand.title='展开或收起菜单';
+    bar.prepend(expand);
+    const mobile=()=>matchMedia('(max-width:1070px)').matches;
+    function navState(){
+        root.classList.toggle('ls-wide',!!cfg.wide && cfg.active);
+        root.classList.toggle('ls-folded',!!cfg.folded && cfg.active);
+        expand.setAttribute('aria-expanded',String(!!cfg.wide));
+    }
+    function labelBar(){
+        for(const toggle of bar.querySelectorAll(':scope > .drawer > .drawer-toggle')){
+            const icon=toggle.querySelector('.drawer-icon');
+            const name=icon?.title || toggle.title || icon?.getAttribute('aria-label');
+            if(name) toggle.dataset.lsLabel=name;
+        }
+    }
+    labelBar();
+    new MutationObserver(labelBar).observe(bar,{childList:true});
+    expand.onclick=()=>{cfg.wide=!cfg.wide;close();navState();context().saveSettingsDebounced();};
+    bar.addEventListener('click',e=>{
+        if(cfg.active && mobile() && e.target.closest('.drawer-toggle')){cfg.wide=false;close();navState();}
+    });
+    function toggleLibrary(){
+        if(mobile()){cfg.wide=false;root.classList.toggle('ls-open');}
+        else cfg.folded=!cfg.folded;
+        navState();context().saveSettingsDebounced();refresh();
+    }
     function suspend() {
         const style = byId('custom-style');
         if (!style || suspended === style) return;
@@ -66,16 +171,17 @@ function mount() {
     }
     function apply(save = true) {
         close();
+        navState();
         root.classList.toggle('ls-active', cfg.active);
         root.classList.toggle('ls-day', cfg.active && cfg.day);
         switcher.textContent = cfg.active ? '湖畔来信 · 恢复原界面' : '湖畔来信 · 启用 V2';
         if (cfg.active) {
             suspend();
             if (!byId('ls-scene').childElementCount) drawScene(byId('ls-scene'));
-            panel.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(Boolean(+b.dataset.mode) === !!cfg.day)));
-            refresh();
+            settings.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(Boolean(+b.dataset.mode) === !!cfg.day)));
+            loadCounts();refresh();
         } else {
-            ++token;
+            ++token; ++scan;
             restore();
             list.replaceChildren();
         }
@@ -110,9 +216,8 @@ function mount() {
         const active = validChar(c);
         const q = search.value.trim().toLowerCase();
         list.replaceChildren();
-        const rows = history ? chats : c.characters.map((char, id) => ({ char, id }))
-            .filter(r => r.char?.name)
-            .sort((a,b) => Number(!!b.char.fav) - Number(!!a.char.fav));
+        controls.hidden=history;
+        const rows = history ? chats : sorted(c);
         const results = rows.filter(r => String(history ? r.file_name : r.char.name).toLowerCase().includes(q));
         let page = 0;
         function more() {
@@ -121,7 +226,7 @@ function mount() {
                 const title = history ? row.file_name.replace(/\.jsonl$/i, '') : char.name;
                 const btn = node('button', '', 'ls-row');
                 const labels = node('span');
-                const sub = history ? (row.chat_items ?? '–') + ' 条消息' : (char.fav ? '★ 收藏' : '角色卡');
+                const sub = history ? (row.chat_items ?? '–') + ' 条消息' : [favorite(char)?'★':'',row.labels.slice(0,2).join(' / '),cfg.sort==='sessions' ? (row.sessions<0?'…':row.sessions+' 段聊天') : cfg.sort==='messages' ? (row.messages<0?'…':row.messages+' 条消息') : row.recent ? new Date(row.recent).toLocaleDateString() : '暂无聊天'].filter(Boolean).join(' · ');
                 labels.append(node('b', title), node('small', sub));
                 btn.title = title;
                 btn.append(avatar(char), labels);
@@ -143,8 +248,8 @@ function mount() {
             }
         }
         more();
-        if (!results.length) list.append(node('p', status || (q ? '没有匹配结果' : '暂无记录')));
-        byId('ls-foot').textContent = history ? '聊天记录 · ' + results.length : '角色库 · ' + results.length;
+        if (!results.length) list.append(node('p', status || (q || (!history && cfg.filters.length) ? '没有匹配结果' : '暂无记录')));
+        byId('ls-foot').textContent = history ? '聊天记录 · ' + results.length : '角色库 · ' + results.length + progress;
     }
     async function refresh() {
         const run = ++token;
@@ -186,7 +291,7 @@ function mount() {
     const toggle = () => { cfg.active = !cfg.active; apply(); };
     switcher.onclick = byId('ls-exit').onclick = toggle;
     byId('ls-mask').onclick = close;
-    byId('ls-menu').onclick = () => { root.classList.toggle('ls-open'); refresh(); };
+    byId('ls-menu').onclick = byId('ls-collapse').onclick = toggleLibrary;
     byId('ls-profile').onclick = profile;
     byId('ls-records').onclick = records;
     byId('ls-admin').onclick = () => history ? records() : profile();
@@ -198,10 +303,11 @@ function mount() {
     for (const id of ['ls-history','ls-cards']) byId(id).onclick = () => {
         history = id === 'ls-history';
         search.value = '';
+        loadCounts();
         refresh();
     };
     search.oninput = render;
-    panel.querySelectorAll('[data-mode]').forEach(btn => btn.onclick = () => {
+    settings.querySelectorAll('[data-mode]').forEach(btn => btn.onclick = () => {
         cfg.day = !!+btn.dataset.mode;
         apply();
     });
@@ -213,11 +319,22 @@ function mount() {
         const event = ctx.eventTypes[name];
         if (event) ctx.eventSource.on(event, () => { if (cfg.active) refresh(); });
     }
+    for(const name of ['MESSAGE_SENT','MESSAGE_RECEIVED','MESSAGE_DELETED','CHAT_DELETED','CHAT_CREATED']){
+        const event=ctx.eventTypes[name];
+        if(event) ctx.eventSource.on(event,()=>{
+            const c=context(), ch=validChar(c);
+            if(!cfg.active || !ch) return;
+            if(name==='MESSAGE_SENT'||name==='MESSAGE_RECEIVED') activity.set(ch.avatar,Date.now());
+            stats.delete(ch.avatar);
+            if(!history){loadCounts();render();}
+        });
+    }
     // Keep injected tools in their original DOM order so their listeners survive.
     function sizeTools() {
         const form = byId('send_form');
         if (!form) return;
-        for (const item of form.children) {
+        for (const item of [...form.children,...form.querySelectorAll('#nonQRFormItems > :not(#leftSendForm,#rightSendForm,#send_textarea)')]) {
+            if (item.matches?.('input,textarea,select,form,script,style')) continue;
             if (item.id === 'nonQRFormItems' || item.id === 'qr--bar') continue;
             const label = item.textContent.trim();
             if (label.length && label.length < 28 && !item.querySelector('textarea,input,select,form')) {
@@ -228,7 +345,7 @@ function mount() {
     const form = byId('send_form');
     if (form) {
         sizeTools();
-        new MutationObserver(sizeTools).observe(form, {childList:true});
+        new MutationObserver(sizeTools).observe(form, {childList:true,subtree:true});
     }
     // Let the welcome panel start at its heading. Never reset a real conversation.
     const chat = byId('chat');
